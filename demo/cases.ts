@@ -1,13 +1,15 @@
 import { annotate as annotateOriginal } from 'rough-notation-original';
 import { annotate as annotateFork } from '../src/rough-notation';
-import type { RoughAnnotationConfig } from '../src/rough-notation';
+import type { RoughAnnotationConfig, RoughAnnotationType } from '../src/rough-notation';
 
 interface Mark {
   show(): unknown;
   hide(): unknown;
   remove(): void;
 }
-type Annotate = (element: HTMLElement, config: RoughAnnotationConfig) => Mark;
+/** Only what both versions can draw. */
+type Config = RoughAnnotationConfig & { type: Exclude<RoughAnnotationType, 'wave' | 'rays'> };
+type Annotate = (element: HTMLElement, config: Config) => Mark;
 
 interface Case {
   title: string;

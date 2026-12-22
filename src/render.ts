@@ -1,12 +1,13 @@
 import { SVG_NS } from './model.js';
 import type { Rect, RoughAnnotationConfig, FullPadding, BracketType } from './model.js';
+import { rayLines, wavePoints } from './shapes.js';
 import type { ResolvedOptions, OpSet } from 'roughjs/bin/core';
-import { line, rectangle, ellipse, linearPath } from 'roughjs/bin/renderer';
+import { curve, ellipse, line, linearPath, rectangle } from 'roughjs/bin/renderer';
 import type { Point } from 'roughjs/bin/geometry';
 
 type RoughOptionsType = 'highlight' | 'single' | 'double';
 
-function getOptions(type: RoughOptionsType, seed: number, roughness?: number): ResolvedOptions {
+export function getOptions(type: RoughOptionsType, seed: number, roughness?: number): ResolvedOptions {
   return {
     maxRandomnessOffset: 2,
     roughness: roughness ?? (type === 'highlight' ? 3 : 1.5),
@@ -197,13 +198,35 @@ export function createStrokes(rect: Rect, config: RoughAnnotationConfig, seed: n
       }
       break;
     }
+    case 'wave': {
+      const points = wavePoints(rect.x, rect.x + rect.w, rect.y + rect.h + padding[2], strokeWidth);
+      if (rtl) {
+        points.reverse();
+      }
+      for (let i = 0; i < (config.iterations || 1); i++) {
+        opList.push(curve(points, o));
+      }
+      break;
+    }
+    case 'rays': {
+      for (const [from, to] of rayLines(rect, padding)) {
+        for (let i = 0; i < (config.iterations || 1); i++) {
+          opList.push(line(...from, ...to, o));
+        }
+      }
+      break;
+    }
   }
 
+  return toPaths(opList, config.color, strokeWidth);
+}
+
+export function toPaths(opList: OpSet[], color: string | undefined, strokeWidth: number): SVGPathElement[] {
   return opsToPath(opList).map((d) => {
     const path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', d);
     path.setAttribute('fill', 'none');
-    path.setAttribute('stroke', config.color || 'currentColor');
+    path.setAttribute('stroke', color || 'currentColor');
     path.setAttribute('stroke-width', `${strokeWidth}`);
     return path;
   });

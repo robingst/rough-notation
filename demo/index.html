@@ -7,7 +7,7 @@
   <meta name="description" content="Hand-drawn, animated annotations for the web. A maintained fork of rough-notation.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Martian+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Martian+Mono:wght@400;600&family=Reenie+Beanie&display=swap">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -15,6 +15,9 @@
     <a class="name" href="#top">Rough Marks</a>
     <nav aria-label="Page sections">
       <a href="#bench">Try it</a>
+      <a href="#arrows">Arrows</a>
+      <a href="#passages">Passages</a>
+      <a href="#progress">Progress</a>
       <a href="#fixes">What's fixed</a>
       <a href="#react">React</a>
       <a href="https://github.com/robingst/rough-notation">GitHub</a>
@@ -45,16 +48,52 @@
           </div>
         </div>
         <form id="controls">
-          <fieldset class="types"><legend>Type</legend></fieldset>
+          <fieldset class="types" data-name="type"><legend>Type</legend></fieldset>
           <label>Roughness <output for="roughness"></output><input type="range" id="roughness" min="0" max="6" step="0.5" value="1.5"></label>
           <label>Stroke width <output for="strokeWidth"></output><input type="range" id="strokeWidth" min="1" max="10" step="1" value="3"></label>
           <label>Passes <output for="iterations"></output><input type="range" id="iterations" min="1" max="5" step="1" value="2"></label>
           <label>Duration <output for="animationDuration"></output><input type="range" id="animationDuration" min="0" max="3000" step="100" value="900"></label>
-          <fieldset class="pens"><legend>Pen</legend></fieldset>
+          <fieldset class="types" data-name="pen"><legend>Pen</legend></fieldset>
+          <fieldset class="pens"><legend>Color</legend></fieldset>
           <label class="check"><input type="checkbox" id="multiline" checked> Line by line</label>
           <label class="check"><input type="checkbox" id="animateHide" checked> Undraw when hiding</label>
         </form>
         <pre class="code"><code id="snippet"></code></pre>
+      </div>
+    </section>
+
+    <section id="arrows" aria-labelledby="arrows-title">
+      <h2 id="arrows-title">Point at things</h2>
+      <p class="lede">Move the labels with the mouse, or with the arrow keys once one is focused. The arrow keeps up.</p>
+      <div class="bench-grid">
+        <div class="sheet desk" id="desk">
+          <button type="button" class="tag" id="tag-from" style="left:6%;top:58%">this one</button>
+          <button type="button" class="tag" id="tag-to" style="left:min(62%, calc(100% - 9.5rem));top:16%">goes there</button>
+        </div>
+        <form id="arrow-controls">
+          <fieldset class="types" data-name="shape"><legend>Shape</legend></fieldset>
+          <fieldset class="types" data-name="head"><legend>Head</legend></fieldset>
+          <fieldset class="types" data-name="pen"><legend>Pen</legend></fieldset>
+          <label>Bend <output for="bend"></output><input type="range" id="bend" min="-0.6" max="0.6" step="0.05" value="0.2"></label>
+        </form>
+      </div>
+      <div class="swatches" id="swatches" aria-label="Every shape with every pen" role="group"></div>
+    </section>
+
+    <section id="passages" aria-labelledby="passages-title">
+      <h2 id="passages-title">Mark words you never wrapped</h2>
+      <div class="passage-grid">
+        <label class="find">Words to mark<input type="text" id="find" value="nobody reads the whole page" autocomplete="off" spellcheck="false"></label>
+        <p class="article" id="article">People skim. They land on a title, jump to a number, and leave. <strong>Most of the time nobody</strong> reads the <em>whole page</em>, and that is fine: a good editor knows which nine words must survive, and makes sure those are the ones you see.</p>
+      </div>
+    </section>
+
+    <section id="progress" aria-labelledby="progress-title">
+      <h2 id="progress-title">Stop the pen anywhere</h2>
+      <div class="sheet scrub">
+        <p class="specimen">Draw <span data-step="circle">this,</span> then <span data-step="wave">this,</span> and save <span data-step="rays">the best</span> for last.</p>
+        <label>Progress <output for="scrub"></output><input type="range" id="scrub" min="0" max="100" value="0"></label>
+        <label class="check"><input type="checkbox" id="scroll-link" checked> Follow the scroll</label>
       </div>
     </section>
 

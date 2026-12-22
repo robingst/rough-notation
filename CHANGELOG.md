@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0 (unreleased)
+
+### Added
+
+- `arrow()` draws an arrow between two elements (#40), in four shapes with four heads.
+- `note()` writes a few words next to an element, with an arrow that points at it (#48).
+- `annotateText()` annotates words inside an element without any markup around them, even across several elements (#36). `annotate()` also takes a `Range`.
+- `whenVisible`, on annotations and on groups, to draw when the visitor gets there (#51).
+- `seek()`, on annotations and on groups, to freeze the drawing at any point (#5).
+- Two types: `wave` and `rays` (#77).
+- `pen`, to draw with a `marker` or a `pencil`.
+- In React: `RoughArrow`, `RoughNote`, and the `find` and `progress` props.
+
 ## 1.0.0 (unreleased)
 
 First version of this fork, based on rough-notation 0.5.1. Numbers refer to the [original issues](https://github.com/rough-stuff/rough-notation/issues). Code written for 0.5.1 keeps working.

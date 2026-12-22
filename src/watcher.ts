@@ -1,11 +1,11 @@
 /**
- * Keeps the annotations aligned with their elements. All of them share the same
+ * Keeps the drawings aligned with their elements. All of them share the same
  * listeners, and positions are all read before anything is redrawn, so the
- * browser computes the layout once whatever the number of annotations.
+ * browser computes the layout once whatever the number of drawings.
  */
 export interface Watchable {
-  readonly element: HTMLElement;
-  /** Returns how to redraw the annotation, or nothing if its element did not move. */
+  readonly elements: readonly HTMLElement[];
+  /** Returns how to redraw it, or nothing if its elements did not move. */
   check(): (() => void) | undefined;
 }
 
@@ -18,7 +18,7 @@ function flush(): void {
   frame = 0;
   const redraws: (() => void)[] = [];
   for (const item of watched) {
-    if (!item.element.isConnected) {
+    if (!item.elements.every((element) => element.isConnected)) {
       // The page dropped the element without calling remove(): let it go.
       unwatch(item);
       continue;
@@ -63,7 +63,7 @@ export function watch(item: Watchable): void {
   sizes ??= new ResizeObserver(schedule);
   stopListening ??= listen();
   watched.add(item);
-  sizes.observe(item.element);
+  item.elements.forEach((element) => sizes?.observe(element));
   sizes.observe(document.body);
 }
 
@@ -80,7 +80,9 @@ export function unwatch(item: Watchable): void {
     frame = 0;
     return;
   }
-  if (![...watched].some((other) => other.element === item.element)) {
-    sizes?.unobserve(item.element);
+  for (const element of item.elements) {
+    if (![...watched].some((other) => other.elements.includes(element))) {
+      sizes?.unobserve(element);
+    }
   }
 }
