@@ -1,14 +1,15 @@
-import { Rect, RoughAnnotationConfig, SVG_NS, FullPadding, BracketType } from './model.js';
-import { ResolvedOptions, OpSet } from 'roughjs/bin/core';
+import { SVG_NS } from './model.js';
+import type { Rect, RoughAnnotationConfig, FullPadding, BracketType } from './model.js';
+import type { ResolvedOptions, OpSet } from 'roughjs/bin/core';
 import { line, rectangle, ellipse, linearPath } from 'roughjs/bin/renderer';
-import { Point } from 'roughjs/bin/geometry';
+import type { Point } from 'roughjs/bin/geometry';
 
 type RoughOptionsType = 'highlight' | 'single' | 'double';
 
-function getOptions(type: RoughOptionsType, seed: number): ResolvedOptions {
+function getOptions(type: RoughOptionsType, seed: number, roughness?: number): ResolvedOptions {
   return {
     maxRandomnessOffset: 2,
-    roughness: type === 'highlight' ? 3 : 1.5,
+    roughness: roughness ?? (type === 'highlight' ? 3 : 1.5),
     bowing: 1,
     stroke: '#000',
     strokeWidth: 1.5,
@@ -22,9 +23,10 @@ function getOptions(type: RoughOptionsType, seed: number): ResolvedOptions {
     dashOffset: -1,
     dashGap: -1,
     zigzagOffset: -1,
-    combineNestedSvgPaths: false,
     disableMultiStroke: type !== 'double',
     disableMultiStrokeFill: false,
+    preserveVertices: false,
+    fillShapeRoughnessGain: 0,
     seed
   };
 }
@@ -55,14 +57,14 @@ function parsePadding(config: RoughAnnotationConfig): FullPadding {
   return [5, 5, 5, 5];
 }
 
-export function renderAnnotation(svg: SVGSVGElement, rect: Rect, config: RoughAnnotationConfig, animationGroupDelay: number, animationDuration: number, seed: number) {
+/** Creates the strokes of an annotation, ready to be added to its SVG. */
+export function createStrokes(rect: Rect, config: RoughAnnotationConfig, seed: number): SVGPathElement[] {
   const opList: OpSet[] = [];
   let strokeWidth = config.strokeWidth || 2;
   const padding = parsePadding(config);
-  const animate = (config.animate === undefined) ? true : (!!config.animate);
   const iterations = config.iterations || 2;
   const rtl = config.rtl ? 1 : 0;
-  const o = getOptions('single', seed);
+  const o = getOptions('single', seed, config.roughness);
 
   switch (config.type) {
     case 'underline': {
@@ -167,7 +169,7 @@ export function renderAnnotation(svg: SVGSVGElement, rect: Rect, config: RoughAn
       break;
     }
     case 'circle': {
-      const doubleO = getOptions('double', seed);
+      const doubleO = getOptions('double', seed, config.roughness);
       const width = rect.w + (padding[1] + padding[3]);
       const height = rect.h + (padding[0] + padding[2]);
       const x = rect.x - padding[3] + (width / 2);
@@ -183,7 +185,7 @@ export function renderAnnotation(svg: SVGSVGElement, rect: Rect, config: RoughAn
       break;
     }
     case 'highlight': {
-      const o = getOptions('highlight', seed);
+      const o = getOptions('highlight', seed, config.roughness);
       strokeWidth = rect.h * 0.95;
       const y = rect.y + (rect.h / 2);
       for (let i = rtl; i < iterations + rtl; i++) {
@@ -197,43 +199,14 @@ export function renderAnnotation(svg: SVGSVGElement, rect: Rect, config: RoughAn
     }
   }
 
-  if (opList.length) {
-    const pathStrings = opsToPath(opList);
-    const lengths: number[] = [];
-    const pathElements: SVGPathElement[] = [];
-    let totalLength = 0;
-    const setAttr = (p: SVGPathElement, an: string, av: string) => p.setAttribute(an, av);
-
-    for (const d of pathStrings) {
-      const path = document.createElementNS(SVG_NS, 'path');
-      setAttr(path, 'd', d);
-      setAttr(path, 'fill', 'none');
-      setAttr(path, 'stroke', config.color || 'currentColor');
-      setAttr(path, 'stroke-width', `${strokeWidth}`);
-      if (animate) {
-        const length = path.getTotalLength();
-        lengths.push(length);
-        totalLength += length;
-      }
-      svg.appendChild(path);
-      pathElements.push(path);
-    }
-
-    if (animate) {
-      let durationOffset = 0;
-      for (let i = 0; i < pathElements.length; i++) {
-        const path = pathElements[i];
-        const length = lengths[i];
-        const duration = totalLength ? (animationDuration * (length / totalLength)) : 0;
-        const delay = animationGroupDelay + durationOffset;
-        const style = path.style;
-        style.strokeDashoffset = `${length}`;
-        style.strokeDasharray = `${length}`;
-        style.animation = `rough-notation-dash ${duration}ms ease-out ${delay}ms forwards`;
-        durationOffset += duration;
-      }
-    }
-  }
+  return opsToPath(opList).map((d) => {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', config.color || 'currentColor');
+    path.setAttribute('stroke-width', `${strokeWidth}`);
+    return path;
+  });
 }
 
 function opsToPath(opList: OpSet[]): string[] {

@@ -1,36 +1,97 @@
 {
-  "name": "rough-notation",
-  "version": "0.5.1",
-  "description": "Create and animate hand-drawn annotations on a web page",
-  "main": "lib/rough-notation.cjs.js",
-  "module": "lib/rough-notation.esm.js",
-  "types": "lib/rough-notation.d.ts",
+  "name": "rough-marks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hand-drawn, animated annotations for the web. A maintained, API-compatible fork of rough-notation, with a React component.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./lib/rough-notation.cjs",
+  "module": "./lib/rough-notation.js",
+  "types": "./lib/rough-notation.d.ts",
+  "unpkg": "./lib/rough-notation.iife.js",
+  "jsdelivr": "./lib/rough-notation.iife.js",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./lib/rough-notation.d.ts",
+        "default": "./lib/rough-notation.js"
+      },
+      "require": {
+        "types": "./lib/rough-notation.d.cts",
+        "default": "./lib/rough-notation.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./lib/react.d.ts",
+        "default": "./lib/react.js"
+      },
+      "require": {
+        "types": "./lib/react.d.cts",
+        "default": "./lib/react.cjs"
+      }
+    },
+    "./lib/model": {
+      "import": {
+        "types": "./lib/model.d.ts"
+      },
+      "require": {
+        "types": "./lib/model.d.cts"
+      }
+    },
+    "./lib/rough-notation.esm.js": "./lib/rough-notation.js",
+    "./lib/rough-notation.cjs.js": "./lib/rough-notation.cjs",
+    "./lib/rough-notation.iife.js": "./lib/rough-notation.iife.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "CHANGELOG.md"
+  ],
   "scripts": {
-    "build": "rm -rf lib && tsc && rollup -c",
-    "lint": "tslint -p tsconfig.json",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "build": "vite build && vite build --mode iife && tsc -p tsconfig.build.json && node scripts/cjs-types.mjs",
+    "build:demo": "vite build --mode demo",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src test demo",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pshihn/rough-notation.git"
+    "url": "git+https://github.com/robingst/rough-notation.git"
   },
   "keywords": [
     "annotate",
+    "annotation",
+    "hand-drawn",
+    "highlight",
+    "react",
     "rough",
     "sketchy"
   ],
   "author": "Preet Shihn",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/pshihn/rough-notation/issues"
+  "peerDependencies": {
+    "react": ">=18"
   },
-  "homepage": "https://github.com/pshihn/rough-notation#readme",
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "devDependencies": {
-    "rollup": "^2.32.1",
-    "rollup-plugin-node-resolve": "^5.2.0",
-    "rollup-plugin-terser": "^6.1.0",
-    "roughjs": "^4.3.1",
-    "tslint": "^6.1.3",
-    "typescript": "^4.0.5"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/browser-playwright": "^5.1.2",
+    "oxlint": "^1.99.0",
+    "playwright": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rough-notation-original": "npm:rough-notation@0.5.1",
+    "roughjs": "^4.6.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }

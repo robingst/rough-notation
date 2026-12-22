@@ -1,5 +1,6 @@
 node_modules
-bin
-dist
 lib
-demo
+demo-dist
+.vite
+test/__screenshots__
+.DS_Store

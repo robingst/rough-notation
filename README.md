@@ -1,188 +1,110 @@
-![Rough Notation logo](https://roughnotation.com/images/social.png)
+# Rough Marks
 
-# Rough Notation
+Hand-drawn, animated annotations for the web: underline, highlight, box, circle, strike through, cross off or bracket any element.
 
-A small JavaScript library to create and animate annotations on a web page.
+This is a maintained fork of [rough-notation](https://github.com/rough-stuff/rough-notation) by Preet Shihn. The API is the same, the [issues reported since 2020](./CHANGELOG.md) are worked through, and a React component is included. About 6 kB gzipped, no dependencies.
 
-Rough Notation uses [RoughJS](https://roughjs.com) to create a hand-drawn look and feel. Elements can be annotated in a number of different styles. Animation duration can be configured, or just turned off.
-
-Rough Notation is 3.83kb in size when gzipped.
-
-[Visit website to see it in action](https://roughnotation.com/) and check out the [source code](https://github.com/pshihn/rough-notation-web) for the website
-
-## Installation
-
-You can add rough-notation to your project via npm
-
-```
-npm install --save rough-notation
-```
-
-Or load the ES module directly
-
-```html
-<script type="module" src="https://unpkg.com/rough-notation?module"></script>
-```
-
-Or load the IIFE version which created a `RoughNotation` object in your scope.
-
-```html
-<script src="https://unpkg.com/rough-notation/lib/rough-notation.iife.js"></script>
-```
+> Not on npm yet. The name `rough-marks` used below is provisional.
 
 ## Usage
 
-Create an `annotation` object by passing the element to annotate, and a config to describe the annotation style. 
-Once you have the annotation object, you can call `show()` on it to show the annotation
+```js
+import { annotate } from 'rough-marks';
 
-```javascript
-import { annotate } from 'rough-notation';
-// Or using unpkg
-// import { annotate } from 'https://unpkg.com/rough-notation?module';
-
-const e = document.querySelector('#myElement');
-const annotation = annotate(e, { type: 'underline' });
-annotation.show();
+const annotation = annotate(document.querySelector('#title'), { type: 'underline', color: 'crimson' });
+await annotation.show();
 ```
 
-*Note: This will add an SVG element as a sibling to the element, which may be troublesome in certain situations like in a `<table>`. You may want to create an inner `<span>` or `<div>` for the content to annotate.*
+The annotation is an SVG added next to the element. Inside a `<table>`, wrap the content of the cell in a `<span>` and annotate that.
 
-## Annotation Group
+To draw several annotations one after the other:
 
-rough-notation provides a way to order the animation of annotations by creating an annotation-group. Pass the list of annotations to create a group. When show is called on the group, the annotations are animated in order.
+```js
+import { annotate, annotationGroup } from 'rough-marks';
 
-```javascript
-import { annotate, annotationGroup } from 'rough-notation';
-
-const a1 = annotate(document.querySelector('#e1'), { type: 'underline' });
-const a2 = annotate(document.querySelector('#e3'), { type: 'box' });
-const a3 = annotate(document.querySelector('#e3'), { type: 'circle' });
-
-const ag = annotationGroup([a3, a1, a2]);
-ag.show();
+const group = annotationGroup([
+  annotate(first, { type: 'underline' }),
+  annotate(second, { type: 'circle' })
+]);
+await group.show();
 ```
 
-## Live examples
-I have created some basic examples on Glitch for you to remix and play with the code:
+With a script tag, everything is on the `RoughNotation` global: `RoughNotation.annotate(...)`.
 
-[Basic demo](https://glitch.com/~basic-rough-notation)
+### Coming from rough-notation
 
-[Annotation group demo](https://glitch.com/~annotation-group)
+Change the import. Two things behave differently: visitors who ask for reduced motion get the drawing without its animation, and in a group, annotations with `animate: false` no longer make the next ones wait.
 
-## Configuring the Annotation
+## Options
 
-When you create an annotation object, you pass in a config. The config only has one mandatory field, which is the `type` of the annotation. But you can configure the annotation in many ways. 
+Only `type` is required. All of them except `type`, `multiline` and `rtl` can be changed later: `annotation.color = 'green'`.
 
-#### type
-This is a mandatory field. It sets the annotation style. Following are the list of supported annotation types:
+| Option | Default | |
+|---|---|---|
+| `type` | | `underline`, `box`, `circle`, `highlight`, `strike-through`, `crossed-off` or `bracket` |
+| `color` | `currentColor` | Color of the strokes |
+| `textColor` | | Color of the text while the annotation is showing. Useful on dark highlights |
+| `strokeWidth` | `2` | Width of the strokes. `highlight` always takes the height of the text |
+| `padding` | `5` | Space around the element in pixels: a number, `[vertical, horizontal]` or `[top, right, bottom, left]` |
+| `roughness` | `1.5`, or `3` for `highlight` | How shaky the hand is. `0` is a ruler |
+| `iterations` | `2` | Number of passes of the pen |
+| `seed` | random | Any integer above 0. The same seed gives the same drawing |
+| `multiline` | `false` | Annotates each line of inline text separately |
+| `brackets` | `right` | Sides to draw for `bracket`: `left`, `right`, `top`, `bottom`, or an array of them |
+| `rtl` | `false` | Starts drawing from the right |
+| `animate` | `true` | |
+| `animationDuration` | `800` | In milliseconds |
+| `animationDelay` | `0` | In milliseconds |
+| `animateHide` | `false` | Undraws the strokes on `hide()` |
+| `ignoreReducedMotion` | `false` | Animates even for visitors who ask for reduced motion |
+| `zIndex` | | Stacking order of the annotation |
+| `autoUpdate` | `true` | Follows the element when the layout changes |
 
-* __underline__: This style creates a sketchy underline below an element.
-* __box__: This style draws a box around the element.
-* __circle__: This style draws a circle around the element.
-* __highlight__: This style creates a highlight effect as if marked by a highlighter.
-* __strike-through__: This style draws horizontal lines through the element.
-* __crossed-off__: This style draws an 'X' across the element.
-* __bracket__: This style draws a bracket around an element, usually a paragraph of text. By default on the right side, but can be configured to any or all of *left, right, top, bottom*.
+## Methods
 
-#### animate
-Boolean property to turn on/off animation when annotating. Default value is `true`.
+- `show()` draws the annotation. It returns a promise that resolves to `true` once drawn, or `false` if it was hidden before the end. On an annotation already showing, it redraws without starting over.
+- `hide()` returns a promise that resolves once the strokes are gone.
+- `isShowing()`
+- `update()` repositions the annotation. Only needed with `autoUpdate: false`.
+- `remove()` takes everything out of the page. The annotation cannot be used after that.
 
-#### animationDuration
-Duration of the animation in milliseconds. Default is `800ms`.
+A group has `show()` and `hide()`.
 
-#### color
-String value representing the color of the annotation sketch. Default value is `currentColor`.
+## React
 
-#### strokeWidth
-Width of the annotation strokes. Default value is `1`. 
+React 18 or later. `RoughNotation` takes all the options above as props.
 
-#### padding
-Padding between the element and roughly where the annotation is drawn. Default value is `5` (in pixels).
-If you wish to specify different `top`, `left`, `right`, `bottom` paddings, you can set the value to an array akin to CSS style padding `[top, right, bottom, left]` or just `[top & bottom, left & right]`.
+```jsx
+import { RoughNotation, RoughNotationGroup } from 'rough-marks/react';
 
-#### multiline
-This property only applies to inline text. To annotate multiline text (each line separately), set this property to `true`. 
+<RoughNotation type="highlight" color="gold" show={isOpen}>
+  Worth reading
+</RoughNotation>
 
-#### iterations
-By default annotations are drawn in two iterations, e.g. when underlining, drawing from left to right and then back from right to left. Setting this property can let you configure the number of iterations. 
-
-#### brackets
-Value could be a string or an array of strings, each string being one of these values: **left, right, top, bottom**. When drawing a bracket, this configures which side(s) of the element to bracket. Default value is `right`.
-
-#### rtl
-By default annotations are drawn from left to right. To start with right to left, set this property to `true`. 
-
-## Annotation Object
-
-When you call the `annotate` function, you get back an annotation object, which has the following methods:
-
-#### isShowing(): boolean
-Returns if the annotation is showing
-
-#### show()
-Draws the annotation. If the annotation is set to animate (default), it will animate the drawing. If called again, it will re-render the annotation, updating any size or location changes. 
-
-*Note: to reanimate the annotation, call `hide()` and then `show()` again.
-
-#### hide()
-Hides the annotation if showing. This is not animated. 
-
-#### remove()
-Unlinks the annotation from the element. 
-
-#### Updating styles
-All the properties in the configuration are also exposed in this object. e.g. if you'd like to change the color, you can do that after the annotation has been drawn.
-
-```javascript
-const e = document.querySelector('#myElement');
-const annotation = annotate(e, { type: 'underline', color: 'red' });
-annotation.show();
-annotation.color = 'green';
+<RoughNotationGroup show={isOpen} onShown={() => console.log('done')}>
+  <RoughNotation type="underline">second</RoughNotation>
+  <RoughNotation type="circle" order={1}>first</RoughNotation>
+</RoughNotationGroup>
 ```
 
-*Note: the type of the annotation cannot be changed. Create a new annotation for that.*
+| Prop | Default | |
+|---|---|---|
+| `show` | `false` | On the group when there is one, otherwise on the annotation |
+| `as` | `span` | Element to render |
+| `order` | position in the page | Place in the group |
+| `onShown` | | Called once the annotation, or the whole group, is drawn |
 
-## Annotation Group Object
+Other props, such as `className`, go to the element.
 
-When you call the `annotationGroup` function, you get back an annotation group object, which has the following methods:
+## Development
 
-#### show()
-Draws all the annotations in order. If the annotation is set to animate (default), it will animate the drawing. 
+```sh
+pnpm install
+pnpm exec playwright install --only-shell chromium firefox webkit
+pnpm dev     # demo on http://localhost:3124
+pnpm check   # types, lint, tests in three browsers, build
+```
 
-#### hide()
-Hides all the annotations if showing. This is not animated.
+## Credits
 
-## Wrappers
-
-Others have created handy Rough Notation wrappers for multiple libraries and frameworks:
-
--   [React Rough Notation](https://github.com/linkstrifer/react-rough-notation)
--   [Svelte Rough Notation](https://github.com/dimfeld/svelte-rough-notation)
--   [Vue Rough Notation](https://github.com/Leecason/vue-rough-notation)
--   [Web Component Rough Notation](https://github.com/Matsuuu/vanilla-rough-notation)
--   [Angular Rough Notation](https://github.com/mikyaj/ngx-rough-notation)
-
-## Contributors
-
-### Financial Contributors
-
-Become a financial contributor and help us sustain our community. [[Contribute](https://opencollective.com/rough/contribute)]
-
-#### Individuals
-
-<a href="https://opencollective.com/rough"><img src="https://opencollective.com/rough/individuals.svg?width=890"></a>
-
-#### Organizations
-
-Support this project with your organization. Your logo will show up here with a link to your website. [[Contribute](https://opencollective.com/rough/contribute)]
-
-<a href="https://opencollective.com/rough/organization/0/website"><img src="https://opencollective.com/rough/organization/0/avatar.svg"></a>
-<a href="https://opencollective.com/rough/organization/1/website"><img src="https://opencollective.com/rough/organization/1/avatar.svg"></a>
-<a href="https://opencollective.com/rough/organization/2/website"><img src="https://opencollective.com/rough/organization/2/avatar.svg"></a>
-<a href="https://opencollective.com/rough/organization/3/website"><img src="https://opencollective.com/rough/organization/3/avatar.svg"></a>
-<a href="https://opencollective.com/rough/organization/4/website"><img src="https://opencollective.com/rough/organization/4/avatar.svg"></a>
-<a href="https://opencollective.com/rough/organization/5/website"><img src="https://opencollective.com/rough/organization/5/avatar.svg"></a>
-<a href="https://opencollective.com/rough/organization/6/website"><img src="https://opencollective.com/rough/organization/6/avatar.svg"></a>
-<a href="https://opencollective.com/rough/organization/7/website"><img src="https://opencollective.com/rough/organization/7/avatar.svg"></a>
-<a href="https://opencollective.com/rough/organization/8/website"><img src="https://opencollective.com/rough/organization/8/avatar.svg"></a>
-<a href="https://opencollective.com/rough/organization/9/website"><img src="https://opencollective.com/rough/organization/9/avatar.svg"></a>
+Created by [Preet Shihn](https://github.com/pshihn), who also wrote [Rough.js](https://roughjs.com), used here to draw. You can [support the original project](https://opencollective.com/rough). MIT license.
