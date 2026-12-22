@@ -4,7 +4,13 @@ Hand-drawn, animated annotations for the web: underline, highlight, circle or cr
 
 This is a maintained fork of [rough-notation](https://github.com/rough-stuff/rough-notation) by Preet Shihn. The API is the same, the [issues reported since 2020](./CHANGELOG.md) are worked through, and a React component is included. About 9 kB gzipped for annotations alone, 12 kB with arrows, notes and groups. No dependencies.
 
-> Not on npm yet. The name `rough-marks` used below is provisional.
+[Try the demo](https://robingst.github.io/rough-notation/)
+
+![A headline with one phrase struck out in red, one circled in blue and one highlighted in yellow](https://raw.githubusercontent.com/robingst/rough-notation/master/docs/preview.png)
+
+```sh
+npm install rough-marks
+```
 
 ## Usage
 
@@ -67,7 +73,12 @@ annotationGroup([first, second], { whenVisible: true }).show();
 addEventListener('scroll', () => group.seek(scrollY / (document.body.scrollHeight - innerHeight)));
 ```
 
-With a script tag, everything is on the `RoughNotation` global: `RoughNotation.annotate(...)`.
+With a script tag, everything is on the `RoughNotation` global:
+
+```html
+<script src="https://unpkg.com/rough-marks@1"></script>
+<script>RoughNotation.annotate(title, { type: 'box' }).show();</script>
+```
 
 ### Coming from rough-notation
 

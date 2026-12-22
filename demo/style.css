@@ -42,7 +42,7 @@ h2 { font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.25rem); font-weight: 700; line-h
 .hero { padding-top: clamp(2rem, 6vw, 5rem); display: grid; gap: 2.5rem; }
 h1 {
   font-size: clamp(2.6rem, 0.9rem + 7.6vw, 8rem);
-  font-weight: 800; line-height: 1.16; letter-spacing: -0.045em; font-stretch: 85%;
+  font-weight: 800; line-height: 1.16; letter-spacing: -0.02em; font-stretch: 85%;
   max-width: 13em; text-wrap: balance;
 }
 h1 [data-mark] { display: inline-block; }

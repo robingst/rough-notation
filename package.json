@@ -1,8 +1,7 @@
 {
   "name": "rough-marks",
   "version": "1.1.0",
-  "private": true,
-  "description": "Hand-drawn, animated annotations for the web. A maintained, API-compatible fork of rough-notation, with a React component.",
+  "description": "Hand-drawn, animated annotations, arrows and notes for the web. A maintained, API-compatible fork of rough-notation, with React components.",
   "type": "module",
   "sideEffects": false,
   "main": "./lib/rough-notation.cjs",
@@ -55,20 +54,30 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src test demo",
     "test": "vitest run",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "prepublishOnly": "pnpm check"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/robingst/rough-notation.git"
   },
+  "homepage": "https://robingst.github.io/rough-notation/",
+  "bugs": {
+    "url": "https://github.com/robingst/rough-notation/issues"
+  },
   "keywords": [
     "annotate",
     "annotation",
+    "arrow",
     "hand-drawn",
+    "handwriting",
     "highlight",
     "react",
     "rough",
-    "sketchy"
+    "rough-notation",
+    "sketchy",
+    "svg",
+    "underline"
   ],
   "author": "Preet Shihn",
   "license": "MIT",
