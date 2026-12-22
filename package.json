@@ -1,14 +1,13 @@
 {
   "name": "rough-marks",
   "version": "1.1.0",
+  "private": true,
   "description": "Hand-drawn, animated annotations, arrows and notes for the web. A maintained, API-compatible fork of rough-notation, with React components.",
   "type": "module",
   "sideEffects": false,
   "main": "./lib/rough-notation.cjs",
   "module": "./lib/rough-notation.js",
   "types": "./lib/rough-notation.d.ts",
-  "unpkg": "./lib/rough-notation.iife.js",
-  "jsdelivr": "./lib/rough-notation.iife.js",
   "exports": {
     ".": {
       "import": {
@@ -54,8 +53,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src test demo",
     "test": "vitest run",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
-    "prepublishOnly": "pnpm check"
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
   },
   "repository": {
     "type": "git",

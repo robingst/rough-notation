@@ -2,7 +2,7 @@
 
 ## 1.1.0 (2026-12-22)
 
-First version on npm.
+First release, on GitHub.
 
 ### Added
 
@@ -15,7 +15,7 @@ First version on npm.
 - `pen`, to draw with a `marker` or a `pencil`.
 - In React: `RoughArrow`, `RoughNote`, and the `find` and `progress` props.
 
-## 1.0.0 (2026-12-22, GitHub only)
+## 1.0.0 (2026-12-22)
 
 First version of this fork, based on rough-notation 0.5.1. Numbers refer to the [original issues](https://github.com/rough-stuff/rough-notation/issues). Code written for 0.5.1 keeps working.
 

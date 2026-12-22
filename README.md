@@ -9,8 +9,10 @@ This is a maintained fork of [rough-notation](https://github.com/rough-stuff/rou
 ![A headline with one phrase struck out in red, one circled in blue and one highlighted in yellow](https://raw.githubusercontent.com/robingst/rough-notation/master/docs/preview.png)
 
 ```sh
-npm install rough-marks
+npm install https://github.com/robingst/rough-notation/releases/download/v1.1.0/rough-marks-1.1.0.tgz
 ```
+
+The package is on GitHub only, not on the npm registry. It is imported as `rough-marks`.
 
 ## Usage
 
@@ -73,10 +75,10 @@ annotationGroup([first, second], { whenVisible: true }).show();
 addEventListener('scroll', () => group.seek(scrollY / (document.body.scrollHeight - innerHeight)));
 ```
 
-With a script tag, everything is on the `RoughNotation` global:
+Without a bundler, take `rough-notation.iife.js` from the [latest release](https://github.com/robingst/rough-notation/releases/latest) and host it with your site. Everything is on the `RoughNotation` global:
 
 ```html
-<script src="https://unpkg.com/rough-marks@1"></script>
+<script src="/rough-notation.iife.js"></script>
 <script>RoughNotation.annotate(title, { type: 'box' }).show();</script>
 ```
 
